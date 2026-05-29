@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Navbar from '../../components/common/Navbar';
 import Footer from '../../components/common/Footer';
-import { User, Mail, Phone, Save, Loader, AlertCircle } from 'lucide-react';
+import { User, Mail, Phone, Save, Loader, AlertCircle, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../config/supabase';
-import { Navigate, Link } from 'react-router-dom';
+import { Navigate, Link, useNavigate } from 'react-router-dom';
 
 const Profile = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, signOut, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -183,7 +184,18 @@ const Profile = () => {
                       </div>
                   </div>
 
-                  <div className="pt-4 mt-8 border-t border-gray-100 flex justify-end">
+                  <div className="pt-4 mt-8 border-t border-gray-100 flex justify-between items-center gap-4">
+                      <button 
+                          type="button"
+                          onClick={async () => {
+                              await signOut();
+                              navigate('/login');
+                          }}
+                          className="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 px-6 rounded-lg transition border border-red-200 flex items-center justify-center gap-2"
+                      >
+                          <LogOut size={18} />
+                          Sign Out / Logout
+                      </button>
                       <button 
                           type="submit" 
                           disabled={saving}

@@ -34,12 +34,24 @@ process.on('uncaughtException', (error) => {
 
 // Initialize WhatsApp Web Client
 console.log('🚀 Initializing WhatsApp Web Client...');
+
+let chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+if (!fs.existsSync(chromePath)) {
+    chromePath = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
+}
+if (!fs.existsSync(chromePath)) {
+    const localAppData = process.env.LOCALAPPDATA || `${process.env.USERPROFILE}\\AppData\\Local`;
+    chromePath = `${localAppData}\\Google\\Chrome\\Application\\chrome.exe`;
+}
+
+console.log(`🔍 Using Chrome executable at: "${chromePath}"`);
+
 const whatsapp = new Client({
     authStrategy: new LocalAuth({
         dataPath: './.wwebjs_auth'
     }),
     puppeteer: {
-        executablePath: 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        executablePath: chromePath,
         args: ['--no-sandbox', '--disable-setuid-sandbox']
     }
 });
@@ -220,6 +232,15 @@ function formatToWhatsAppId(phone) {
     // Append the WhatsApp suffix
     return `${cleaned}@c.us`;
 }
+
+app.get('/', (req, res) => {
+    res.json({
+        success: true,
+        message: '🚀 Smart Property Finder Notification Backend is running!',
+        status: clientStatus,
+        version: '1.0.0'
+    });
+});
 
 app.get('/api/whatsapp-status', (req, res) => {
     res.json({

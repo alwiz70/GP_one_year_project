@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Home, Check } from 'lucide-react';
 import { supabase } from '../../config/supabase';
+import { useAuth } from '../../context/AuthContext';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -12,6 +13,7 @@ const LoginPage = () => {
   const location = useLocation();
   const [success, setSuccess] = useState(location.state?.message || null);
   const [isResetting, setIsResetting] = useState(false);
+  const { mockLogin } = useAuth();
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -221,6 +223,50 @@ const LoginPage = () => {
           </div>
           <div className="flex items-center text-xs text-gray-500">
             <Check className="w-4 h-4 mr-1 text-gray-400" /> Manage your listings
+          </div>
+        </div>
+
+        {/* Developer Bypass / Quick Demo Login */}
+        <div className="mt-8 pt-6 border-t border-dashed border-gray-200">
+          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-4 border border-emerald-100">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1 flex items-center gap-1.5">
+              ⚡ Developer Demo Quick Access
+            </h3>
+            <p className="text-[11px] text-emerald-600 mb-3">
+              No local backend/db needed! Instantly log in as any role to test full application capabilities.
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  mockLogin('buyer', 'buyer.demo@example.com', 'Demo Buyer');
+                  navigate('/');
+                }}
+                className="py-2 px-1 text-center bg-white border border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl shadow-sm transition active:scale-95"
+              >
+                Buyer
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  mockLogin('seller', 'seller.demo@example.com', 'Demo Seller');
+                  navigate('/dashboard/seller');
+                }}
+                className="py-2 px-1 text-center bg-white border border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl shadow-sm transition active:scale-95"
+              >
+                Seller
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  mockLogin('admin', 'admin.demo@example.com', 'Demo Admin');
+                  navigate('/dashboard/admin');
+                }}
+                className="py-2 px-1 text-center bg-white border border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl shadow-sm transition active:scale-95"
+              >
+                Admin
+              </button>
+            </div>
           </div>
         </div>
 

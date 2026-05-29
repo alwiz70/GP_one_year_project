@@ -115,11 +115,37 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const mockLogin = (mockRole = 'buyer', mockEmail = 'dev@example.com', mockName = 'Dev User') => {
+      const mockUserObj = {
+          id: 'mock-user-id-' + mockRole,
+          email: mockEmail,
+          user_metadata: {
+              full_name: mockName,
+              role: mockRole
+          }
+      };
+      setUser(mockUserObj);
+      setRole(mockRole);
+      setLoading(false);
+  };
+
   const value = {
     user,
     role,
     loading,
-    signOut: () => supabase.auth.signOut(),
+    mockLogin,
+    signOut: async () => {
+      if (user?.id?.startsWith('mock-')) {
+          setUser(null);
+          setRole(null);
+          return;
+      }
+      if (isSupabaseConfigured) {
+          await supabase.auth.signOut();
+      }
+      setUser(null);
+      setRole(null);
+    },
   };
 
   return (
